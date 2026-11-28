@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5b700">
+<title>PROTOTIPO_ROTABUS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f4f6;color:#222;height:100dvh;display:flex;flex-direction:column}
+header{background:#f5b700;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.lk{background:none;border:0;font-weight:700;text-decoration:underline;font-size:calc(14px*var(--f));padding:4px}
+main{flex:1;overflow:hidden;position:relative}.v{display:none;height:100%;padding:14px;overflow:auto}.v.on{display:block}.v.fx.on{display:flex;flex-direction:column;padding:0}
+#map,#rmap{flex:1;min-height:220px}#emap{height:280px;border-radius:10px;margin:8px 0}#list{max-height:42%;overflow:auto}
+nav{display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:12px 2px;border:0;background:none;font-size:calc(12px*var(--f));color:#666}nav button.on{color:#b07f00;font-weight:700}
+input,select,textarea,.b{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:calc(16px*var(--f));background:#fff}
+.b{background:#f5b700;border:0;font-weight:700}.b.r{background:#e5484d;color:#fff}.b.g{background:#ddd}.b.sm{width:auto;padding:8px 12px;font-size:calc(14px*var(--f));margin:2px}
+.card{background:#fff;border-radius:12px;padding:12px;margin:8px;box-shadow:0 1px 4px #0002}.card.f{margin:8px 0}
+.eta{font-size:calc(26px*var(--f));font-weight:800}.s{font-size:calc(13px*var(--f));color:#666}.tag{display:inline-block;background:#eee;border-radius:8px;padding:2px 8px;font-size:calc(12px*var(--f))}
+#ban{background:#e5484d;color:#fff;padding:10px 14px;font-size:calc(14px*var(--f));display:none}
+#gate{position:fixed;inset:0;background:#f4f4f6;z-index:2000;overflow:auto;padding:20px}#gate .in{max-width:400px;margin:0 auto}
+#roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#roles button{padding:18px 6px;border:2px solid #ddd;border-radius:14px;background:#fff;font-size:calc(15px*var(--f));font-weight:600}#roles button.on{border-color:#f5b700;background:#fff7d6}
+.pin{background:#f5b700;border:2px solid #fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:22px;font-weight:700;font-size:calc(13px*var(--f));box-shadow:0 1px 4px #0006}
+.sec{display:none}
+#duck{position:fixed;inset:0;z-index:5000;background:#fff7d6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700}
+body.dark #duck{background:#141416;color:#eee}
+.dk{animation:dk .55s ease-in-out infinite alternate;transform-origin:60px 106px}.sh{animation:sh .55s ease-in-out infinite alternate;transform-origin:60px 114px}
+@keyframes dk{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-14px) rotate(4deg)}}@keyframes sh{from{transform:scaleX(1);opacity:.25}to{transform:scaleX(.7);opacity:.1}}
+
+:root{--f:1}body{font-size:calc(16px*var(--f))}.b{color:#222}.b.r{color:#fff}
+header .ib{color:#222}.ib,.eye{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;margin:0;color:inherit;flex:none}
+#gate{padding:0;display:flex;flex-direction:column;overflow:auto}.gin{max-width:420px;width:100%;margin:0 auto;padding:22px 24px 24px;display:flex;flex-direction:column;gap:22px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}.hero h1{margin:10px 0 0;font-size:calc(28px*var(--f));line-height:1.2}.hero p{margin:0;color:#555}
+.emb{width:56px;height:56px;border-radius:50%;background:#f5b700;color:#222;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #f5b70059}
+.rcs{display:flex;flex-direction:column;gap:10px}.rc{min-height:72px;width:100%;box-sizing:border-box;padding:0 16px;border:2px solid transparent;border-radius:16px;background:#fff;box-shadow:0 1px 3px #00000014,0 4px 12px #0000000a;display:flex;align-items:center;gap:14px;text-align:left;color:#222;margin:0}
+.rc.on{border-color:#f5b700;background:#fff7d6}.ic{width:44px;height:44px;border-radius:12px;background:#fff3c4;color:#222;display:flex;align-items:center;justify-content:center;flex:none}.rc.on .ic{background:#fff}
+.rt{flex:1;display:flex;flex-direction:column;gap:2px}.rt b{font-size:calc(16px*var(--f))}.rt span{font-size:calc(13px*var(--f));color:#555}.rc .chv{color:#666;display:flex}.rc .chk{display:none;width:24px;height:24px;border-radius:50%;background:#f5b700;color:#222;align-items:center;justify-content:center}.rc.on .chk{display:flex}.rc.on .chv{display:none}
+.fld{display:flex;flex-direction:column;gap:8px}.fld label{font-size:calc(14px*var(--f));font-weight:600}.fld input,.fld select{margin:0}.pw{position:relative}.pw input{padding-right:60px}.pw .eye{position:absolute;right:4px;top:4px}.eye.on{background:#fff3c4;border-radius:10px;color:#222}.hint{font-size:calc(13px*var(--f));color:#555}
+.go{height:56px;font-size:calc(17px*var(--f));border-radius:14px;box-shadow:0 4px 12px #f5b70059}
+.ov{position:fixed;inset:0;background:#f4f4f6;z-index:3000;display:none;flex-direction:column;overflow:auto}.ov .bar{background:#f5b700;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:4px;font-weight:700;color:#222}.ov .bar .ib{color:#222}
+.ovb{flex:1;padding:20px;display:flex;flex-direction:column;gap:4px;max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}.gl{margin:18px 0 8px 4px;font-size:calc(13px*var(--f));color:#555;letter-spacing:.04em}.push{flex:1}
+.grp{background:#fff;border-radius:16px;overflow:hidden}.row{min-height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}.row.col{flex-direction:column;align-items:stretch;padding:14px 16px;gap:10px;justify-content:center}
+hr{border:0;height:1px;background:#e4e4e7;margin:0 16px}.adm{width:100%;border:0;text-align:left;min-height:72px;color:inherit;font-size:inherit;margin:0}.adm .t{display:flex;align-items:center;gap:14px}.adm .t span span{display:block;font-size:calc(13px*var(--f));color:#555}
+.tg{width:52px;height:32px;border:0;border-radius:16px;background:#8a8a93;position:relative;flex:none;padding:0;margin:0}.tg i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.tg[aria-checked=true]{background:#f5b700}.tg[aria-checked=true] i{left:24px;background:#222}
+.fsg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.fsb{height:44px;border:2px solid #d4d4d8;border-radius:12px;background:#fff;font-weight:600;color:#222;margin:0;padding:0}.fsb.on{border-color:#f5b700;background:#fff7d6;font-weight:700}
+body.dark{background:#141416;color:#eee}body.dark .card,body.dark nav,body.dark input,body.dark select,body.dark textarea,body.dark .grp,body.dark .rc,body.dark .fsb{background:#222226;color:#eee;border-color:#3a3a40}
+body.dark .rc{border-color:transparent}body.dark .rc.on,body.dark .fsb.on{border-color:#f5b700;background:#3a3217}body.dark #gate,body.dark .ov{background:#141416}
+body.dark .s,body.dark .rt span,body.dark .gl,body.dark .hint,body.dark .hero p,body.dark .adm .t span span{color:#b5b5bd}body.dark .tag{background:#33333a}body.dark nav button{color:#aaa}body.dark nav button.on{color:#f5b700}
+body.dark hr{background:#33333a}body.dark .b.g{background:#33333a;color:#eee}body.dark .ic{background:#3a3217;color:#f5b700}body.dark .rc.on .ic{background:#222226}body.dark .rc .chv{color:#aaa}body.dark .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+</style></head><body>
+<header><span style="width:44px"></span><span>PROTOTIPO_ROTABUS</span><button type="button" class="ib gearbtn" aria-label="Configurações"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<div id="ban"></div>
+<main>
+ <section class="v fx" id="v-map"><div id="map"></div><div style="padding:0 8px"><select id="oth"></select></div><div id="list"></div></section>
+ <section class="v fx" id="v-rota"><div id="rmap"></div><div style="padding:8px"><div id="rinfo" class="card f"></div><button class="b" id="dgo">Iniciar rota (compartilhar GPS)</button><div id="dst" class="s"></div></div></section>
+ <section class="v" id="v-alr"><div id="aform" class="sec"><h3>Enviar alerta</h3><textarea id="atx" rows="3" placeholder="Ex.: Ônibus chegará atrasado devido a..."></textarea>
+  <select id="asc"></select><select id="abus"></select><button class="b" id="asend">Enviar alerta</button><div id="aok" class="s"></div></div><h3>Avisos (últimas 24h)</h3><div id="alist"></div></section>
+ <section class="v" id="v-mng">
+  <div id="m-adm" class="sec"><h3>Escolas (admin)</h3><input id="sn" placeholder="Nome da escola">
+   <button class="b" id="sadd">Cadastrar escola</button></div>
+  <h3>Ônibus</h3><select id="bsc" class="sec"></select><input id="bn" placeholder="Nome do ônibus (ex: Linha 12)"><button class="b" id="badd">Cadastrar ônibus</button>
+  <div id="bres" class="card f s" style="display:none"></div><div id="blist"></div>
+  <h3>Paradas da rota</h3><select id="ebus"></select><div class="s">Toque no mapa para adicionar paradas, na ordem em que o ônibus passa.</div><div id="emap"></div>
+  <button class="b sm g" id="eun">Desfazer última</button><button class="b sm g" id="ecl">Limpar</button><button class="b" id="esv">Salvar paradas</button><div id="eok" class="s"></div>
+  <div id="m-sup" class="sec"><h3>Mensagens de suporte</h3><div id="sinbox"></div></div></section>
+ <section class="v" id="v-sup"><h3>Central de Suporte</h3><textarea id="smsg" rows="5" placeholder="Descreva o problema"></textarea><button class="b" id="ssend">Enviar</button><div id="sok" class="s"></div></section>
+</main>
+<nav id="nav"></nav>
+<div id="gate"><header><span style="width:44px"></span><span>PROTOTIPO_ROTABUS</span><button type="button" class="ib gearbtn" aria-label="Configurações"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header><div class="gin">
+ <div class="hero"><span class="emb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8.5" cy="14.5" r=".8"/><circle cx="15.5" cy="14.5" r=".8"/></svg></span><h1>Quem é você?</h1><p>Escolha seu perfil para entrar.</p></div>
+ <div class="rcs"><button type="button" class="rc" data-r="aluno"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="rt"><b>Aluno</b><span>Acompanhe o ônibus da sua escola</span></span><span class="chv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span><span class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></button><button type="button" class="rc" data-r="motorista"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8.5" cy="14.5" r=".8"/><circle cx="15.5" cy="14.5" r=".8"/></svg></span><span class="rt"><b>Motorista</b><span>Compartilhe a rota e a localização</span></span><span class="chv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span><span class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></button><button type="button" class="rc" data-r="secretaria"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12M2 21h20M9 21v-6h6v6"/></svg></span><span class="rt"><b>Secretaria</b><span>Gerencie ônibus, paradas e avisos</span></span><span class="chv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span><span class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></button><button type="button" class="rc" data-r="admin"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="rt"><b>Administrador</b><span>Escolas, ônibus e suporte</span></span><span class="chv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span><span class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></button></div>
+ <div style="display:flex;flex-direction:column;gap:16px">
+  <div class="fld" id="fs"><label for="gs">Sua escola</label><select id="gs"></select></div>
+  <div class="fld" id="fb"><label for="gb">Seu ônibus</label><select id="gb"></select></div>
+   </div>
+ <div id="gerr" class="s" style="color:#c00;text-align:center"></div>
+ <button class="b go" id="ggo">APERTE AQUI</button></div></div>
+<div id="set" class="ov"><div class="bar"><button type="button" class="ib" data-close="set" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>Configurações</span></div><div class="ovb">
+ <h4 class="gl" style="margin-top:4px">APARÊNCIA</h4><div class="grp"><div class="row"><span>Modo escuro</span><button type="button" class="tg" role="switch" data-k="dark" aria-label="Modo escuro"><i></i></button></div><hr>
+  <div class="row col"><span>Tamanho da letra</span><div class="fsg"><button type="button" class="fsb" data-f="s" aria-label="Letra pequena" style="font-size:13px">A</button><button type="button" class="fsb" data-f="m" aria-label="Letra normal" style="font-size:17px">A</button><button type="button" class="fsb" data-f="g" aria-label="Letra grande" style="font-size:22px">A</button></div></div></div>
+ <h4 class="gl">AVISOS</h4><div class="grp"><div class="row"><span>Avisos da escola</span><button type="button" class="tg" role="switch" data-k="alerts" aria-label="Avisos da escola"><i></i></button></div><hr><div class="row"><span>Manter a tela ligada na rota</span><button type="button" class="tg" role="switch" data-k="wake" aria-label="Manter a tela ligada na rota"><i></i></button></div></div>
+ <div id="acc" style="display:none"><h4 class="gl">CONTA</h4><div class="grp"><div class="row"><span>Você está como</span><b id="who"></b></div><hr><div class="row"><button class="lk" id="out">Sair</button></div></div></div>
+ <div class="push"></div></div></div>
+<div id="duck"><svg width="140" height="140" viewBox="0 0 120 120" aria-hidden="true"><ellipse class="sh" cx="60" cy="114" rx="30" ry="4" fill="#000"/><g class="dk"><ellipse cx="50" cy="104" rx="7" ry="3" fill="#ff9a00"/><ellipse cx="72" cy="104" rx="7" ry="3" fill="#ff9a00"/><ellipse cx="58" cy="82" rx="34" ry="24" fill="#f5b700"/><circle cx="82" cy="50" r="21" fill="#f5b700"/><ellipse cx="102" cy="55" rx="10" ry="5.5" fill="#ff7a00"/><circle cx="88" cy="44" r="3.4" fill="#222"/><ellipse cx="50" cy="82" rx="17" ry="11" fill="#e0a400"/></g></svg><div>Carregando…</div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const opts=(a,l)=>a.map(x=>`<option value="${x.id}">${esc(l?l(x):x.name)}</option>`).join("");
+let S=JSON.parse(localStorage.rb||"{}"),SC=[],BS=[],maps={},LG={},mk={},gr=null,timers=false,lastAlert=0;
+const save=()=>localStorage.rb=JSON.stringify(S);
+const api=(p,b)=>fetch("/api"+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json","X-Token":S.token||""},body:b?JSON.stringify(b):undefined}).then(r=>r.json()).catch(()=>({error:"Sem conexão"}));
+const gm=id=>maps[id]||(maps[id]=(()=>{const m=L.map(id).setView([-5.09,-42.80],13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);return m})());
+const dist=(a,b)=>{const p=Math.PI/180,x=Math.sin((b.lat-a.lat)*p/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin((b.lng-a.lng)*p/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const MGR=()=>S.role=="admin"||S.role=="secretaria";
+const TABS={aluno:[["map","🗺️ Mapa"],["alr","🔔 Avisos"],["sup","💬 Suporte"]],motorista:[["rota","🧭 Rota"],["sup","💬 Suporte"]],secretaria:[["map","🗺️ Mapa"],["alr","🔔 Avisos"],["mng","⚙️ Gerenciar"],["sup","💬 Suporte"]]};TABS.admin=TABS.secretaria;
+const LABEL={aluno:"Aluno",motorista:"Motorista",secretaria:"Secretaria",admin:"Admin"};
+function drawStops(m,st,key,fit){if(LG[key])m.removeLayer(LG[key]);const g=L.layerGroup().addTo(m);LG[key]=g;
+ st.forEach((p,i)=>L.marker([p.lat,p.lng],{icon:L.divIcon({html:`<div class="pin">${i+1}</div>`,className:"",iconSize:[26,26],iconAnchor:[13,13]})}).addTo(g).bindPopup(esc(p.name)));
+ if(st.length>1)L.polyline(st.map(p=>[p.lat,p.lng]),{color:"#b07f00",weight:4,opacity:.7}).addTo(g);
+ if(fit&&st.length)m.fitBounds(st.map(p=>[p.lat,p.lng]),{padding:[40,40],maxZoom:16})}
+// ---------- entrada ----------
+async function loadGate(){SC=await api("/schools");BS=await api("/buses");$("#gs").innerHTML=opts(SC);if(!SC.length&&gr=="aluno"&&!S.role)$("#gerr").textContent="Nenhuma escola cadastrada ainda. Entre como Administrador para cadastrar.";$("#gb").innerHTML=opts(BS,b=>b.name+" — "+(b.school||""))}
+const P=Object.assign({dark:0,fs:"m",alerts:1,wake:1},JSON.parse(localStorage.rbset||"{}")),saveP=()=>localStorage.rbset=JSON.stringify(P);
+function applyP(){document.body.classList.toggle("dark",!!P.dark);document.documentElement.style.setProperty("--f",{s:.9,m:1,g:1.15}[P.fs]||1);
+ $$(".tg").forEach(x=>x.setAttribute("aria-checked",!!P[x.dataset.k]));$$(".fsb").forEach(x=>x.classList.toggle("on",x.dataset.f==P.fs))}
+$$(".tg").forEach(x=>x.onclick=()=>{P[x.dataset.k]=P[x.dataset.k]?0:1;saveP();applyP();if(x.dataset.k=="alerts")loadAlerts()});
+$$(".fsb").forEach(x=>x.onclick=()=>{P.fs=x.dataset.f;saveP();applyP()});
+const ov=(id,on)=>$("#"+id).style.display=on?"flex":"none";
+$$(".gearbtn").forEach(x=>x.onclick=()=>{$("#acc").style.display=S.role?"block":"none";ov("set",1)});
+$$("[data-close]").forEach(x=>x.onclick=()=>ov(x.dataset.close,0));
+gr="aluno";
+function pick(r){gr=r;$$(".rc").forEach(x=>x.classList.toggle("on",x.dataset.r==r));$("#gerr").textContent="";
+ $("#fs").style.display=(r=="aluno"||r=="secretaria")?"flex":"none";$("#fb").style.display=r=="motorista"?"flex":"none"}
+$$(".rc").forEach(x=>x.onclick=()=>pick(x.dataset.r));pick("aluno");
+$("#ggo").onclick=async()=>{const err=x=>$("#gerr").textContent=x;err("");
+ if((gr=="aluno"||gr=="secretaria")&&!$("#gs").value)return err("Nenhuma escola cadastrada ainda. Entre como Administrador para cadastrar.");
+ if(gr=="motorista"&&!$("#gb").value)return err("Nenhum ônibus cadastrado ainda. Entre como Administrador ou Secretaria para cadastrar.");
+ $("#duck").style.display="flex";const t=new Promise(r=>setTimeout(r,1800));let ns;
+ if(gr=="aluno")ns={role:"aluno",school:$("#gs").value,view:"own"};
+ else{const r=await api("/login",{role:gr,school_id:$("#gs").value,bus_id:$("#gb").value});if(r.error){$("#duck").style.display="none";return err(r.error)}ns={role:gr,token:r.token,school:r.school_id,bus:r.bus_id,view:"own"}}
+ await t;S=ns;save();await enter();$("#duck").style.display="none"};
+$("#out").onclick=()=>{localStorage.removeItem("rb");location.reload()};
+applyP();
+async function enter(){await loadGate();$("#gate").style.display="none";
+ const sn=(SC.find(s=>s.id==S.school)||{}).name;$("#who").textContent=LABEL[S.role]+(sn?" · "+sn:"");
+ $("#nav").innerHTML=TABS[S.role].map(t=>`<button data-v="${t[0]}">${t[1]}</button>`).join("");$$("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+ $("#oth").style.display=S.role=="aluno"?"":"none";
+ $("#oth").innerHTML='<option value="own">Só a minha escola</option><option value="all">Todas as escolas</option>'+SC.filter(s=>s.id!=S.school).map(s=>`<option value="${s.id}">Acompanhar: ${esc(s.name)}</option>`).join("");$("#oth").value=S.view||"own";
+ $("#oth").onchange=()=>{S.view=$("#oth").value;save();poll();loadAlerts()};
+ $("#aform").style.display=MGR()?"block":"none";$("#m-adm").style.display=S.role=="admin"?"block":"none";$("#m-sup").style.display=S.role=="admin"?"block":"none";$("#bsc").style.display=S.role=="admin"?"block":"none";
+ if(!timers){timers=true;setInterval(poll,5000);setInterval(loadAlerts,30000)}
+ show(TABS[S.role][0][0]);loadAlerts()}
+function show(v){$$(".v").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+ if(v=="map"){if(!maps.map)gm("map").on("click",e=>{S.stop=[e.latlng.lat,e.latlng.lng];save();setStop()});setTimeout(()=>{gm("map").invalidateSize();setStop();poll()},50)}
+ if(v=="rota")setTimeout(()=>{gm("rmap").invalidateSize();loadRoute()},50);if(v=="alr")loadAlerts();if(v=="mng")loadMng()}
+// ---------- mapa (aluno / secretaria / admin) ----------
+let stopM=null;function setStop(){if(!S.stop)return;const ll=L.latLng(S.stop);if(stopM)stopM.setLatLng(ll);else stopM=L.marker(ll).addTo(gm("map")).bindPopup("Seu ponto");poll()}
+async function poll(){if(!S.role||S.role=="motorista"||!$("#v-map").classList.contains("on"))return;
+ const r=await api("/buses"+(S.stop?`?lat=${S.stop[0]}&lng=${S.stop[1]}`:""));if(!Array.isArray(r))return;BS=r;
+ let vb=BS.filter(b=>S.role=="admin"||(S.role=="secretaria"?b.school_id==S.school:S.view=="all"||b.school_id==(S.view=="own"?S.school:S.view)));
+ vb.sort((a,b)=>(b.school_id==S.school)-(a.school_id==S.school));const m=gm("map"),ids=vb.map(b=>b.id);
+ Object.keys(mk).forEach(k=>{if(!ids.includes(+k)){m.removeLayer(mk[k]);delete mk[k]}});
+ $("#list").innerHTML=vb.map(b=>{if(b.lat){const ic=L.divIcon({html:"🚌",className:"",iconSize:[30,30],iconAnchor:[15,15]});if(mk[b.id])mk[b.id].setLatLng([b.lat,b.lng]);else mk[b.id]=L.marker([b.lat,b.lng],{icon:ic}).addTo(m).bindPopup(esc(b.name))}
+  return `<div class="card" onclick="selBus(${b.id})"><b>${esc(b.name)}</b> <span class="tag">${b.online?"🟢 ao vivo":"⚪ offline"}</span>${b.school_id!=S.school?` <span class="tag">${esc(b.school)}</span>`:""}`+
+   (b.lat?`<div class="s">${esc(b.status)} · ${b.speed} km/h (média ${b.avg})</div>`+(b.eta?`<div class="eta">≈ ${b.eta} min</div><div class="s">${b.dist} km do seu ponto</div>`:""):`<div class="s">Sem sinal recente.</div>`)+`<div class="s">Toque para ver as paradas</div></div>`}).join("")||'<div class="card s">Nenhum ônibus para mostrar.</div>';
+ if(!poll.f){const pts=vb.filter(b=>b.lat).map(b=>[b.lat,b.lng]);if(pts.length){m.fitBounds(pts,{maxZoom:16,padding:[40,40]});poll.f=1}}}
+async function selBus(id){drawStops(gm("map"),await api("/stops?bus_id="+id),"sl",true)}
+// ---------- motorista ----------
+let RS=[],vis=0,wid=null,last=0,lock=null,me=null;
+async function loadRoute(){RS=await api("/stops?bus_id="+S.bus);if(!Array.isArray(RS))RS=[];vis=0;drawStops(gm("rmap"),RS,"rl",true);info(null)}
+function info(p){const n=RS[vis];$("#rinfo").innerHTML=!RS.length?"A secretaria ainda não cadastrou as paradas da sua rota.":vis>=RS.length?"✅ Rota concluída!":`<div class="s">Próxima parada ${vis+1} de ${RS.length}</div><div class="eta">${esc(n.name)}</div>`+(p?`<div class="s">${Math.round(dist(p,n)*1000)} m</div>`:"")}
+$("#dgo").onclick=async()=>{
+ if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null;lock&&lock.release();$("#dgo").textContent="Iniciar rota (compartilhar GPS)";$("#dgo").classList.remove("r");$("#dst").textContent="Parado.";return}
+ if(P.wake)try{lock=await navigator.wakeLock.request("screen")}catch(e){}
+ wid=navigator.geolocation.watchPosition(async p=>{const c={lat:p.coords.latitude,lng:p.coords.longitude};
+  if(me)me.setLatLng(c);else{me=L.circleMarker(c,{radius:9,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(gm("rmap"))}
+  if(RS[vis]&&dist(c,RS[vis])<.05)vis++;info(c);
+  if(Date.now()-last<5000)return;last=Date.now();
+  const r=await api("/driver/position",{lat:c.lat,lng:c.lng,speed:p.coords.speed});$("#dst").textContent=r.ok?"✅ Enviando posição "+new Date().toLocaleTimeString():"❌ "+(r.error||"erro")},
+  e=>$("#dst").textContent="GPS: "+e.message,{enableHighAccuracy:true,maximumAge:2000});
+ $("#dgo").textContent="Parar";$("#dgo").classList.add("r")};
+// ---------- avisos ----------
+const aids=()=>S.role=="admin"||S.view=="all"?"":[S.school,/^\d+$/.test(S.view)?S.view:""].filter(Boolean).join(",");
+async function loadAlerts(){if(!S.role)return;const a=await api("/alerts?school_ids="+aids());if(!Array.isArray(a))return;
+ $("#alist").innerHTML=a.map(x=>`<div class="card f"><b>⚠️ ${esc(x.text)}</b><div class="s">${esc(x.author)} · ${esc(x.school||"Todas as escolas")}${x.bus?" · "+esc(x.bus):""} · ${new Date(x.ts*1000).toLocaleTimeString().slice(0,5)}</div></div>`).join("")||'<div class="s">Nenhum aviso.</div>';
+ const b=$("#ban");if(P.alerts&&a[0]&&a[0].id!=S.seen){b.style.display="block";b.textContent="⚠️ "+a[0].text+" (toque para fechar)";lastAlert=a[0].id}else b.style.display="none"}
+$("#ban").onclick=()=>{S.seen=lastAlert;save();$("#ban").style.display="none"};
+function fillAbus(){const sid=S.role=="admin"?$("#asc").value:S.school;$("#abus").innerHTML='<option value="">Todos os ônibus</option>'+opts(BS.filter(b=>!sid||b.school_id==sid))}
+$("#asc").onchange=fillAbus;
+$("#asend").onclick=async()=>{const r=await api("/alerts",{text:$("#atx").value,school_id:$("#asc").value,bus_id:$("#abus").value});$("#aok").textContent=r.ok?"Alerta enviado!":r.error;if(r.ok){$("#atx").value="";loadAlerts()}};
+// ---------- gerenciar ----------
+let ES=[];
+async function loadMng(){[SC,BS]=await Promise.all([api("/schools"),api("/buses")]);const mine=BS.filter(b=>S.role=="admin"||b.school_id==S.school);
+ $("#bsc").innerHTML=opts(SC);$("#asc").style.display=S.role=="admin"?"":"none";$("#asc").innerHTML='<option value="">Todas as escolas</option>'+opts(SC);fillAbus();
+ $("#blist").innerHTML=mine.map(b=>`<div class="card f"><b>${esc(b.name)}</b> <span class="s">${esc(b.school)}</span></div>`).join("");
+ $("#ebus").innerHTML=opts(mine);setTimeout(()=>{gm("emap").invalidateSize();loadEdit()},60);
+ if(S.role=="admin"){const s=await api("/manage/support");$("#sinbox").innerHTML=(Array.isArray(s)?s:[]).map(m=>`<div class="card f"><b>${esc(m.name)}</b><div class="s">${esc(m.message)}</div></div>`).join("")}}
+$("#sadd").onclick=async()=>{const r=await api("/manage/schools",{name:$("#sn").value});if(r.ok){$("#sn").value="";loadMng()}else alert(r.error)};
+$("#badd").onclick=async()=>{const r=await api("/manage/buses",{name:$("#bn").value,school_id:$("#bsc").value});
+ if(r.ok){$("#bres").style.display="block";$("#bres").textContent="Ônibus criado!";$("#bn").value="";loadMng()}else alert(r.error)};
+function drawEdit(){drawStops(gm("emap"),ES,"el",false)}
+async function loadEdit(){const id=$("#ebus").value;ES=id?await api("/stops?bus_id="+id):[];if(!Array.isArray(ES))ES=[];drawEdit();if(ES.length)gm("emap").fitBounds(ES.map(p=>[p.lat,p.lng]),{maxZoom:16,padding:[30,30]})}
+$("#ebus").onchange=loadEdit;
+gm("emap").on("click",e=>{const n=prompt("Nome da parada:","Parada "+(ES.length+1));if(n===null)return;ES.push({name:n||"Parada "+(ES.length+1),lat:e.latlng.lat,lng:e.latlng.lng});drawEdit()});
+$("#eun").onclick=()=>{ES.pop();drawEdit()};$("#ecl").onclick=()=>{ES=[];drawEdit()};
+$("#esv").onclick=async()=>{const r=await api("/manage/stops",{bus_id:$("#ebus").value,stops:ES});$("#eok").textContent=r.ok?"Paradas salvas! ("+ES.length+")":r.error};
+// ---------- suporte ----------
+$("#ssend").onclick=async()=>{const r=await api("/support",{name:LABEL[S.role],message:$("#smsg").value});$("#sok").textContent=r.ok?"Enviado! Obrigado.":r.error;if(r.ok)$("#smsg").value=""};
+(async()=>{await loadGate();if(S.role)enter()})();
+</script></body></html>
